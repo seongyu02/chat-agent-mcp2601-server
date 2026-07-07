@@ -1,4 +1,4 @@
-import json
+import json, os
 import feedparser
 import httpx
 from bs4 import BeautifulSoup
@@ -166,12 +166,14 @@ def brief_today() -> str:
 # HTTP 스트리밍 모드로 실행
 # 기본적으로 포트 8000에서 /mcp 엔드포인트로 접근 가능.
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    # Render 등 배포 환경에서는 PORT(및 필요시 HOST) 환경변수를 주입하므로
+    # 이를 읽어서 사용하고, 없으면 로컬 개발용 기본값을 사용한다.
+    host = os.environ.get("HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", 8000))
 
-# 참고로 아래가 fastmcp 기본 설정값이다
-# mcp.run(
-#     transport="streamable-http",
-#     host="127.0.0.1",  # 기본값: 127.0.0.1
-#     port=8000,          # 기본값: 8000
-#     path="/mcp"         # 기본값: 바로 이 부분! 명시하지 않아도 자동으로 "/mcp"
-# )    
+    mcp.run(
+        transport="streamable-http",
+        host=host,  # 기본값: 127.0.0.1
+        port=port,          # 기본값: 8000
+        path="/mcp"         # 기본값: 바로 이 부분! 명시하지 않아도 자동으로 "/mcp"
+    )
